@@ -1,0 +1,54 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import axios from "axios";
+
+function Books() {
+    const [books, setBooks] = useState([]);
+
+    useEffect(() => {
+        const fetchAllBooks = async () => {
+            try {
+                const res = await axios.get("http://localhost:8800/books");
+                setBooks(res.data);
+            } catch (err) {
+                console.log(err);
+            }
+        };
+        fetchAllBooks();
+    }, []);
+
+    const handleDelete = async (id) => {
+        try {
+            await axios.delete("http://localhost:8800/books/" + id);
+            setBooks(books.filter(book => book.id !== id)); // update UI
+        } catch (err) {
+            console.log(err);
+        }
+    };
+
+    return (
+        <div>
+            <h1>Book Shop</h1>
+            <div className="books">
+                {books.map((book) => (
+                    <div className="book" key={book.id}>
+                        {book.cover && <img src={book.cover} alt={book.title} />}
+                        <h2>{book.title}</h2>
+                        <p>{book.description}</p>
+                        <span>{book.price}</span>
+                        <button className="delete" onClick={() => handleDelete(book.id)}>Delete</button>
+                        <button className="update">
+                            <Link to={`/update/${book.id}`}>Update</Link>
+                        </button>
+                    </div>
+                ))}
+            </div>
+
+            <Link to="/add" className="btn">
+                Add a New Book
+            </Link>
+        </div>
+    );
+}
+
+export default Books;
